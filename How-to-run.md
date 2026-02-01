@@ -29,11 +29,11 @@ cd 4Grid
 Start ActiveMQ using your local installation:
 
 ```bash
-activemq start
+./activemq start
 ```
 OR
 ```bash
-activemq console
+./activemq console
 ```
 
 By default, ActiveMQ runs on:
