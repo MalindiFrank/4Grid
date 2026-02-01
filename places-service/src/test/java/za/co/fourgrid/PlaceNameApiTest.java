@@ -53,8 +53,7 @@ public class PlaceNameApiTest
     @Test
     public void getTownsInAProvince_provinceExistsInDb(){
         HttpResponse<JsonNode> response = Unirest.get( serverUrl() + "/towns/KwaZulu-Natal" ).asJson();
-        System.out.println("@@@@@@@@@@@@@@@@@@@@@@");
-        System.out.println(response);
+
         assertEquals( HttpStatus.OK, response.getStatus() );
         assertEquals( "application/json", response.getHeaders().getFirst( "Content-Type" ) );
 
