@@ -1,5 +1,5 @@
 import { loadStageAndRender, loadProvincesAndRender, connectToStageUpdates } from './load-render.js';
-import {createDownloadJson} from "./helper";
+import {createDownloadJson} from "./helper.js";
 
 const state = {
   provinces: [],
@@ -9,7 +9,7 @@ const state = {
   currentSchedule: null,
 };
 
-const html = function getHtmlElements() {
+function getHtmlElements() {
     return {
         stage: document.getElementById('stageValue'),
         provinces: document.getElementById('provincesList'),
@@ -33,11 +33,9 @@ const html = function getHtmlElements() {
 
 function clickUIHandler(html, state) {
 
-    if (html.homeBtn) {
-        html.homeBtn.addEventListener("click", () => {
-            window.location.reload();
-        });
-    }
+    html.homeBtn.addEventListener("click", () => {
+        window.location.reload();
+    });
 
     html.refreshBtn.addEventListener('click', async () => {
         await Promise.all([
@@ -64,8 +62,10 @@ function clickUIHandler(html, state) {
 
 // It all starts here
 
-clickUIHandler(html, state);
-loadStageAndRender(html)
-    .then(() => loadProvincesAndRender(html, state)
-        .then(() => connectToStageUpdates(html)) );
-
+document.addEventListener("DOMContentLoaded", () => {
+    const html = getHtmlElements();
+    clickUIHandler(html, state);
+    loadStageAndRender(html)
+        .then(() => loadProvincesAndRender(html, state)
+            .then(() => connectToStageUpdates(html)) );
+});
