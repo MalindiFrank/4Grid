@@ -4,6 +4,12 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="alert" options="-proc:none" />
       <module name="common" options="-proc:none" />
+      <module name="fourgrid-alert" options="-proc:none" />
+      <module name="fourgrid-common" options="-proc:none" />
+      <module name="fourgrid-places" options="-proc:none" />
+      <module name="fourgrid-schedule" options="-proc:none" />
+      <module name="fourgrid-stage" options="-proc:none" />
+      <module name="fourgrid-web" options="-proc:none" />
       <module name="places" options="-proc:none" />
       <module name="schedule" options="-proc:none" />
       <module name="stage" options="-proc:none" />
