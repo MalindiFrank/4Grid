@@ -3,7 +3,7 @@ body {
     font-family: system-ui, sans-serif;
 }
 
-/*.isHidden { display:none; }*/
+.isHidden { display:none; }
 
 /* Increase columns for larger sizes */
 @media (min-width:640px) { .cardGrid { grid-template-columns: repeat(2,1fr); } }

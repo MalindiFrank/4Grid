@@ -1,22 +1,6 @@
-import { formatTimeStr, setLastUpdated, createDownloadJson } from './helper.js';
-import { fetchProvinces, fetchTowns, fetchSchedule, fetchStage } from './api.js';
+import { formatTimeStr, setLastUpdated } from './helper.js';
+import { fetchProvinces, fetchTowns, fetchSchedule, fetchStage } from './api-wrapper.js';
 
-export function getHtmlElements() {
-    return {
-        stage: document.getElementById('stageValue'),
-        provinces: document.getElementById('provincesList'),
-        towns: document.getElementById('townsList'),
-        schedule: document.getElementById('scheduleList'),
-        selectedProvince: document.getElementById('townsTitle'),
-        scheduleTitle: document.getElementById('scheduleTitle'),
-        lastUpdated: document.getElementById('lastUpdatedLabel'),
-        refreshBtn: document.getElementById('refreshButton'),
-        exportBtn: document.getElementById('exportScheduleButton'),
-        provincesSection: document.getElementById('provincesSection'),
-        townsSection: document.getElementById('townsSection'),
-        scheduleSection: document.getElementById('scheduleSection'),
-    };
-}
 
 export async function loadStageAndRender(htmlElement) {
     try {
@@ -144,28 +128,4 @@ export async function loadScheduleAndRender(htmlElement, state, town, province) 
         console.error(err);
         htmlElement.schedule.innerHTML = '<div class="error">Error loading schedule.</div>';
     }
-}
-
-export function attachUIHandlers(htmlElement, state) {
-    htmlElement.refreshBtn.addEventListener('click', async () => {
-        await Promise.all([
-            loadProvincesAndRender(htmlElement, state, true),
-            loadStageAndRender(htmlElement)
-        ]);
-    });
-
-    htmlElement.exportBtn.addEventListener('click', () => {
-        if (!state.currentSchedule) return;
-        createDownloadJson(state.currentSchedule, `${state.currentProvince || 'province'}-${state.currentTown || 'town'}-schedule.json`);
-    });
-
-    document.getElementById('townsBackButton').onclick = () => {
-        htmlElement.townsSection.classList.add('isHidden');
-        htmlElement.provincesSection.classList.remove('isHidden');
-    };
-
-    document.getElementById('scheduleBackButton').onclick = () => {
-        htmlElement.scheduleSection.classList.add('isHidden');
-        htmlElement.townsSection.classList.remove('isHidden');
-    };
 }

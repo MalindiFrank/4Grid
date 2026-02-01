@@ -1,4 +1,5 @@
-import { getHtmlElements, attachUIHandlers, loadStageAndRender, loadProvincesAndRender, connectToStageUpdates } from './document.js';
+import { loadStageAndRender, loadProvincesAndRender, connectToStageUpdates } from './load-render.js';
+import {createDownloadJson} from "./helper";
 
 const state = {
   provinces: [],
@@ -8,19 +9,63 @@ const state = {
   currentSchedule: null,
 };
 
-const el = getHtmlElements();
-attachUIHandlers(el, state);
+const html = function getHtmlElements() {
+    return {
+        stage: document.getElementById('stageValue'),
+        provinces: document.getElementById('provincesList'),
+        towns: document.getElementById('townsList'),
+        schedule: document.getElementById('scheduleList'),
+        selectedProvince: document.getElementById('townsTitle'),
+        scheduleTitle: document.getElementById('scheduleTitle'),
+        lastUpdated: document.getElementById('lastUpdatedLabel'),
+        refreshBtn: document.getElementById('refreshButton'),
+        exportBtn: document.getElementById('exportScheduleButton'),
+        provincesSection: document.getElementById('provincesSection'),
+        townsSection: document.getElementById('townsSection'),
+        scheduleSection: document.getElementById('scheduleSection'),
+        homeBtn: document.getElementById('navHomeButton'),
+        townsBackBtn: document.getElementById('townsBackButton'),
+        scheduleBackBtn: document.getElementById('scheduleBackButton'),
+    };
+}
 
-// Title click → reloads page
-const homeBtn = document.getElementById('navHomeButton');
-if (homeBtn) {
-    homeBtn.addEventListener("click", () => {
-        window.location.reload(true);
+// Handles button click events that affect UI
+
+function clickUIHandler(html, state) {
+
+    if (html.homeBtn) {
+        html.homeBtn.addEventListener("click", () => {
+            window.location.reload();
+        });
+    }
+
+    html.refreshBtn.addEventListener('click', async () => {
+        await Promise.all([
+            loadProvincesAndRender(html, state, true),
+            loadStageAndRender(html)
+        ]);
     });
+
+    html.exportBtn.addEventListener('click', () => {
+        if (!state.currentSchedule) return;
+        createDownloadJson(state.currentSchedule, `${state.currentProvince || 'province'}-${state.currentTown || 'town'}-schedule.json`);
+    });
+
+    html.townsBackBtn.onclick = () => {
+        html.townsSection.classList.add('isHidden');
+        html.provincesSection.classList.remove('isHidden');
+    };
+
+    html.scheduleBackBtn.onclick = () => {
+        html.scheduleSection.classList.add('isHidden');
+        html.townsSection.classList.remove('isHidden');
+    };
 }
 
 // It all starts here
-loadStageAndRender(el)
-    .then(() => loadProvincesAndRender(el, state)
-        .then(() => connectToStageUpdates(el)) );
+
+clickUIHandler(html, state);
+loadStageAndRender(html)
+    .then(() => loadProvincesAndRender(html, state)
+        .then(() => connectToStageUpdates(html)) );
 
