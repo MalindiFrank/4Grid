@@ -19,6 +19,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: maven
 
-      - name: Build and test
-        run: mvn clean verify
+      - name: Build and verify
+        working-directory: .
+        run: mvn -B -ntp clean verify
