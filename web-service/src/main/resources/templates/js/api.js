@@ -1,4 +1,4 @@
-// Lightweight API wrapper for fetch calls
+// API wrapper for requests
 export async function fetchStage() {
   const res = await fetch('/api/stage');
   if (!res.ok) throw new Error(`fetchStage failed: ${res.status}`);

@@ -1,65 +1,65 @@
 import { formatTimeStr, setLastUpdated, createDownloadJson } from './helper.js';
 import { fetchProvinces, fetchTowns, fetchSchedule, fetchStage } from './api.js';
 
-export function createUIRefs() {
+export function getHtmlElements() {
     return {
-        stageEl: document.getElementById('s7j2lmq4'),
-        provincesEl: document.getElementById('h2jqxf8w'),
-        townsEl: document.getElementById('r9jckx1v'),
-        scheduleEl: document.getElementById('w7tkbc3n'),
-        selectedProvinceEl: document.getElementById('o7knvb2m'),
-        scheduleTitleEl: document.getElementById('d5n2kpx9'),
-        lastUpdatedEl: document.getElementById('n6jqdw9e'),
-        refreshBtn: document.getElementById('p2m8xkl4'),
-        exportBtn: document.getElementById('m8fqwt4z'),
-        provincesSection: document.getElementById('v8n3xpr6'),
-        townsSection: document.getElementById('b9mxkdw3'),
-        scheduleSection: document.getElementById('x6mwqbz5'),
+        stage: document.getElementById('stageValue'),
+        provinces: document.getElementById('provincesList'),
+        towns: document.getElementById('townsList'),
+        schedule: document.getElementById('scheduleList'),
+        selectedProvince: document.getElementById('townsTitle'),
+        scheduleTitle: document.getElementById('scheduleTitle'),
+        lastUpdated: document.getElementById('lastUpdatedLabel'),
+        refreshBtn: document.getElementById('refreshButton'),
+        exportBtn: document.getElementById('exportScheduleButton'),
+        provincesSection: document.getElementById('provincesSection'),
+        townsSection: document.getElementById('townsSection'),
+        scheduleSection: document.getElementById('scheduleSection'),
     };
 }
 
-export async function loadStageAndRender(element) {
+export async function loadStageAndRender(htmlElement) {
     try {
         const data = await fetchStage();
-        element.stageEl.textContent = `Stage ${data.stage ?? 0}`;
-        setLastUpdated(element.lastUpdatedEl);
+        htmlElement.stage.textContent = `Stage ${data.stage ?? 0}`;
+        setLastUpdated(htmlElement.lastUpdated);
     } catch (err) {
         console.error(err);
-        element.stageEl.textContent = 'Error loading stage.';
+        htmlElement.stage.textContent = 'Error loading stage.';
     }
 }
 
-export function connectToStageUpdates(element) {
+export function connectToStageUpdates(htmlElement) {
     const eventSource = new EventSource('/api/stage-updates');
     eventSource.addEventListener('stage-update', (event) => {
         const data = JSON.parse(event.data);
-        element.stageEl.textContent = `Stage ${data.stage ?? 0}`;
-        setLastUpdated(element.lastUpdatedEl);
+        htmlElement.stage.textContent = `Stage ${data.stage ?? 0}`;
+        setLastUpdated(htmlElement.lastUpdated);
     });
     eventSource.onerror = (err) => console.error('SSE Error:', err);
 }
 
-export async function loadProvincesAndRender(element, state, force = false) {
+export async function loadProvincesAndRender(htmlElement, state, force = false) {
     try {
         if (!Array.isArray(state.provinces)) state.provinces = [];
         if (state.provinces.length === 0 || force) {
             const list = await fetchProvinces();
             state.provinces.splice(0, state.provinces.length, ...list);
         }
-        renderProvinces(element, state);
-        setLastUpdated(element.lastUpdatedEl);
+        renderProvinces(htmlElement, state);
+        setLastUpdated(htmlElement.lastUpdated);
     } catch (err) {
         console.error(err);
-        element.provincesEl.innerHTML = '<div class="error">Error loading provinces.</div>';
+        htmlElement.provinces.innerHTML = '<div class="error">Error loading provinces.</div>';
     }
 }
 
-export function renderProvinces(element, state) {
+export function renderProvinces(htmlElement, state) {
     const list = state.provinces || [];
 
-    element.provincesEl.innerHTML = '';
+    htmlElement.provinces.innerHTML = '';
     if (list.length === 0) {
-        element.provincesEl.innerHTML = '<div class="empty">No provinces found.</div>';
+        htmlElement.provinces.innerHTML = '<div class="empty">No provinces found.</div>';
         return;
     }
 
@@ -67,36 +67,36 @@ export function renderProvinces(element, state) {
         const card = document.createElement('div');
         card.className = 'card clickable';
         card.textContent = p;
-        card.onclick = () => loadTownsAndRender(element, state, p);
-        element.provincesEl.appendChild(card);
+        card.onclick = () => loadTownsAndRender(htmlElement, state, p);
+        htmlElement.provinces.appendChild(card);
     });
 }
 
-export async function loadTownsAndRender(element, state, province) {
+export async function loadTownsAndRender(htmlElement, state, province) {
     state.currentProvince = province;
-    element.provincesSection.classList.add('z4tqhv8n');
-    element.townsSection.classList.remove('z4tqhv8n');
-    element.selectedProvinceEl.textContent = `Towns in ${province}`;
-    element.townsEl.innerHTML = '<div class="loading">Loading...</div>';
+    htmlElement.provincesSection.classList.add('isHidden');
+    htmlElement.townsSection.classList.remove('isHidden');
+    htmlElement.selectedProvince.textContent = `Towns in ${province}`;
+    htmlElement.towns.innerHTML = '<div class="loading">Loading...</div>';
 
     try {
         const list = await fetchTowns(province);
         if (!Array.isArray(state.towns)) state.towns = [];
         state.towns.splice(0, state.towns.length, ...list);
-        renderTowns(element, state);
-        setLastUpdated(element.lastUpdatedEl);
+        renderTowns(htmlElement, state);
+        setLastUpdated(htmlElement.lastUpdated);
     } catch (err) {
         console.error(err);
-        element.townsEl.innerHTML = '<div class="error">Error loading towns.</div>';
+        htmlElement.towns.innerHTML = '<div class="error">Error loading towns.</div>';
     }
 }
 
-export function renderTowns(element, state) {
+export function renderTowns(htmlElement, state) {
     const list = state.towns || [];
 
-    element.townsEl.innerHTML = '';
+    htmlElement.towns.innerHTML = '';
     if (list.length === 0) {
-        element.townsEl.innerHTML = '<div class="empty">No towns found.</div>';
+        htmlElement.towns.innerHTML = '<div class="empty">No towns found.</div>';
         return;
     }
 
@@ -104,28 +104,28 @@ export function renderTowns(element, state) {
         const card = document.createElement('div');
         card.className = 'card clickable';
         card.textContent = t.name;
-        card.onclick = () => loadScheduleAndRender(element, state, t.name, state.currentProvince);
-        element.townsEl.appendChild(card);
+        card.onclick = () => loadScheduleAndRender(htmlElement, state, t.name, state.currentProvince);
+        htmlElement.towns.appendChild(card);
     });
 }
 
-export async function loadScheduleAndRender(element, state, town, province) {
+export async function loadScheduleAndRender(htmlElement, state, town, province) {
     state.currentTown = town;
     state.currentProvince = province || state.currentProvince;
-    element.townsSection.classList.add('z4tqhv8n');
-    element.scheduleSection.classList.remove('z4tqhv8n');
-    element.scheduleTitleEl.textContent = `Schedule for ${town}`;
-    element.scheduleEl.innerHTML = '<div class="loading">Loading...</div>';
+    htmlElement.townsSection.classList.add('isHidden');
+    htmlElement.scheduleSection.classList.remove('isHidden');
+    htmlElement.scheduleTitle.textContent = `Schedule for ${town}`;
+    htmlElement.schedule.innerHTML = '<div class="loading">Loading...</div>';
 
     try {
         const data = await fetchSchedule(state.currentProvince, town);
         state.currentSchedule = data;
         if (!data || !data.days || data.days.length === 0) {
-            element.scheduleEl.innerHTML = '<div class="empty">No schedule available.</div>';
+            htmlElement.schedule.innerHTML = '<div class="empty">No schedule available.</div>';
             return;
         }
 
-        element.scheduleEl.innerHTML = '';
+        htmlElement.schedule.innerHTML = '';
         let currentDate = data.startDate ? new Date(data.startDate) : new Date();
 
         data.days.forEach(day => {
@@ -136,36 +136,36 @@ export async function loadScheduleAndRender(element, state, town, province) {
                 ? `<ul class="slots">${day.slots.map(slot=>`<li>${formatTimeStr(slot.start)} - ${formatTimeStr(slot.end)}</li>`).join('')}</ul>`
                 : '<div class="empty">No slots</div>';
             li.innerHTML = `<div class="day-header"><strong>${dateStr}</strong></div>${slotsHtml}`;
-            element.scheduleEl.appendChild(li);
+            htmlElement.schedule.appendChild(li);
             currentDate.setDate(currentDate.getDate() + 1);
         });
-        setLastUpdated(element.lastUpdatedEl);
+        setLastUpdated(htmlElement.lastUpdated);
     } catch (err) {
         console.error(err);
-        element.scheduleEl.innerHTML = '<div class="error">Error loading schedule.</div>';
+        htmlElement.schedule.innerHTML = '<div class="error">Error loading schedule.</div>';
     }
 }
 
-export function attachUIHandlers(element, state) {
-    element.refreshBtn.addEventListener('click', async () => {
+export function attachUIHandlers(htmlElement, state) {
+    htmlElement.refreshBtn.addEventListener('click', async () => {
         await Promise.all([
-            loadProvincesAndRender(element, state, true),
-            loadStageAndRender(element)
+            loadProvincesAndRender(htmlElement, state, true),
+            loadStageAndRender(htmlElement)
         ]);
     });
 
-    element.exportBtn.addEventListener('click', () => {
+    htmlElement.exportBtn.addEventListener('click', () => {
         if (!state.currentSchedule) return;
         createDownloadJson(state.currentSchedule, `${state.currentProvince || 'province'}-${state.currentTown || 'town'}-schedule.json`);
     });
 
-    document.getElementById('l5p3rjx9').onclick = () => {
-        element.townsSection.classList.add('z4tqhv8n');
-        element.provincesSection.classList.remove('z4tqhv8n');
+    document.getElementById('townsBackButton').onclick = () => {
+        htmlElement.townsSection.classList.add('isHidden');
+        htmlElement.provincesSection.classList.remove('isHidden');
     };
 
-    document.getElementById('c3v8hjt7').onclick = () => {
-        element.scheduleSection.classList.add('z4tqhv8n');
-        element.townsSection.classList.remove('z4tqhv8n');
+    document.getElementById('scheduleBackButton').onclick = () => {
+        htmlElement.scheduleSection.classList.add('isHidden');
+        htmlElement.townsSection.classList.remove('isHidden');
     };
 }
