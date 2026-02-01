@@ -154,6 +154,8 @@ public class WebService implements MessageListener {
         });
 
         client = Unirest.spawnInstance();
+
+        client.config().connectTimeout(3000).socketTimeout(5000);
     }
 
     private Javalin configureHttpServer() {
@@ -268,9 +270,13 @@ public class WebService implements MessageListener {
                 LOG.log(Level.INFO, "Updated stage to {0} via JMS", this.loadSheddingStage);
                 System.out.println("Updated stage to " + this.loadSheddingStage);
 
-                // Notify all SSE clients
+                // Notify all SSE clients and catch error so no disruption to other SSE clients
                 for (SseClient client : sseClients) {
-                    client.sendEvent("stage-update", stageDO.asJson());
+                    try {
+                        client.sendEvent("stage-update", stageDO.asJson());
+                    } catch (Exception e) {
+                        LOG.log(Level.FINE, "Notify to SSE client Error", e);
+                    }
                 }
             } catch (JMSException | JsonProcessingException e) {
                 LOG.log(Level.SEVERE, "Error processing incoming JMS message", e);
@@ -303,7 +309,7 @@ public class WebService implements MessageListener {
             } catch (Throwable t) {
                 LOG.log(Level.WARNING, "Unhandled error in places health-check", t);
             }
-        }, 5, 5, TimeUnit.SECONDS);
+        }, 5, 60, TimeUnit.SECONDS);
 
         healthCheckScheduler.scheduleAtFixedRate(() -> {
             try {
@@ -311,7 +317,7 @@ public class WebService implements MessageListener {
             } catch (Throwable t) {
                 LOG.log(Level.WARNING, "Unhandled error in schedule health-check", t);
             }
-        }, 5, 5, TimeUnit.SECONDS);
+        }, 5, 60, TimeUnit.SECONDS);
 
         healthCheckScheduler.scheduleAtFixedRate(() -> {
             try {
@@ -319,14 +325,14 @@ public class WebService implements MessageListener {
             } catch (Throwable t) {
                 LOG.log(Level.WARNING, "Unhandled error in schedule health-check", t);
             }
-        }, 5, 5, TimeUnit.SECONDS);
+        }, 5, 3600, TimeUnit.SECONDS);
     }
 
     private void probeStageService() {
         boolean wasUp = stagesAvailable.get();
         try {
             // perform a quick request; any successful response indicates the service is reachable
-            client.get(STAGE_URL + "/stage").asString();
+            client.get(STAGE_URL).asString();
             if (!wasUp) {
                 // recovered
                 LOG.log(Level.INFO, "Stage service at {0} has recovered", STAGE_URL);
